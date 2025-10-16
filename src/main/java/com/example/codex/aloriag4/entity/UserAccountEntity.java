@@ -21,9 +21,8 @@ public class UserAccountEntity {
     @Column(nullable = false)
     private String role;
 
-    // Bidirectional relationship with MedicalStaffEntity
     @OneToOne(mappedBy = "userAccount", cascade = CascadeType.ALL)
-    @JsonIgnore // Prevents infinite recursion in JSON serialization
+    @JsonIgnore 
     private MedicalStaffEntity medicalStaff;
 
     public Long getAccountID() {

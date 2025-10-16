@@ -14,27 +14,25 @@ public class UserAccountService {
     @Autowired
     private UserAccountRepository userAccountRepository;
 
-    // CREATE with automatic MedicalStaff creation - Fixed version
+    // CREATE
     public UserAccountEntity addAccount(UserAccountEntity account) {
-        // If medicalStaff is provided, establish the relationship properly
+      
         if (account.getMedicalStaff() != null) {
             MedicalStaffEntity medicalStaff = account.getMedicalStaff();
-            medicalStaff.setUserAccount(account); // Set the bidirectional relationship
+            medicalStaff.setUserAccount(account);
         }
         
         return userAccountRepository.save(account);
     }
 
-    // CREATE account with new MedicalStaff
+    // CREATE 
     public UserAccountEntity createAccountWithStaff(UserAccountEntity account, String staffName, String staffRole, String contactNo, String specialty) {
-        // Create MedicalStaff
+      
         MedicalStaffEntity medicalStaff = new MedicalStaffEntity();
         medicalStaff.setName(staffName);
         medicalStaff.setRole(staffRole);
         medicalStaff.setContactNo(contactNo);
-        medicalStaff.setSpecialty(specialty);
-        
-        // Set bidirectional relationship
+        medicalStaff.setSpecialty(specialty);    
         medicalStaff.setUserAccount(account);
         account.setMedicalStaff(medicalStaff);
         
@@ -51,7 +49,7 @@ public class UserAccountService {
         return userAccountRepository.findById(id);
     }
 
-    // READ by Username
+    // READ
     public Optional<UserAccountEntity> getAccountByUsername(String username) {
         return userAccountRepository.findByUsername(username);
     }

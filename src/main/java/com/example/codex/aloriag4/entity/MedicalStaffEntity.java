@@ -19,7 +19,6 @@ public class MedicalStaffEntity {
     @JoinColumn(name = "account_id", referencedColumnName = "accountID", unique = true)
     private UserAccountEntity userAccount;
 
-    // Getters and setters
     public Long getStaffID() {
         return staffID;
     }

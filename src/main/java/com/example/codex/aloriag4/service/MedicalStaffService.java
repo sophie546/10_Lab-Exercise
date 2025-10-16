@@ -22,37 +22,19 @@ public class MedicalStaffService {
     @Autowired
     private UserAccountRepository userAccountRepository;
 
-    // CREATE - Fixed version
+    // CREATE 
     public MedicalStaffEntity addStaff(MedicalStaffEntity staff) {
-        // If userAccount is provided with ID, link existing account
+      
         if (staff.getUserAccount() != null && staff.getUserAccount().getAccountID() != null) {
             UserAccountEntity existingAccount = userAccountRepository.findById(staff.getUserAccount().getAccountID())
                     .orElseThrow(() -> new RuntimeException("UserAccount not found with ID: " + staff.getUserAccount().getAccountID()));
             
             staff.setUserAccount(existingAccount);
-            // Don't set medicalStaff on existingAccount here to avoid circular reference during save
-        }
-        
+         
+        }  
         return repository.save(staff);
     }
 
-    // CREATE - FIXED VERSION
-    public MedicalStaffEntity addStaff(MedicalStaffEntity staff) {
-        // If NO userAccount is provided, create fresh staff without links
-        if (staff.getUserAccount() == null) {
-            return repository.save(staff); // Save as completely new staff
-        }
-        
-        // If userAccount IS provided, only then link to existing account
-        if (staff.getUserAccount().getAccountID() != null) {
-            UserAccountEntity existingAccount = userAccountRepository.findById(staff.getUserAccount().getAccountID())
-                    .orElseThrow(() -> new RuntimeException("UserAccount not found with ID: " + staff.getUserAccount().getAccountID()));
-
-            staff.setUserAccount(existingAccount);
-        }
-
-        return repository.save(staff);
-    }
     // READ ALL
     public List<MedicalStaffEntity> getAllStaff() {
         return repository.findAll();
@@ -69,22 +51,21 @@ public class MedicalStaffService {
     }
 
     // UPDATE
-   // UPDATE - FIXED VERSION
 public MedicalStaffEntity updateStaff(Long id, MedicalStaffEntity updatedStaff) {
     return repository.findById(id).map(staff -> {
         staff.setName(updatedStaff.getName());
-        staff.setRole(updatedStaff.getRole()); // This updates medical staff role
+        staff.setRole(updatedStaff.getRole()); 
         staff.setContactNo(updatedStaff.getContactNo());
         staff.setSpecialty(updatedStaff.getSpecialty());
 
-        // ✅ Also update the linked UserAccount's role to keep them in sync
+      
         if (staff.getUserAccount() != null) {
             UserAccountEntity userAccount = staff.getUserAccount();
-            userAccount.setRole(updatedStaff.getRole()); // Sync the roles
-            userAccountRepository.save(userAccount); // Save the account update
+            userAccount.setRole(updatedStaff.getRole()); 
+            userAccountRepository.save(userAccount);
         }
 
-        // Update linked account if provided (your existing code)
+       
         if (updatedStaff.getUserAccount() != null && updatedStaff.getUserAccount().getAccountID() != null) {
             UserAccountEntity account = userAccountRepository.findById(updatedStaff.getUserAccount().getAccountID())
                     .orElseThrow(() -> new RuntimeException("UserAccount not found"));
@@ -101,9 +82,9 @@ public MedicalStaffEntity updateStaff(Long id, MedicalStaffEntity updatedStaff) 
             MedicalStaffEntity staff = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Medical staff not found"));
                 
-            // Handle the relationship
+          
             if (staff.getUserAccount() != null) {
-                // Break the circular reference
+              
                 staff.getUserAccount().setMedicalStaff(null);
                 staff.setUserAccount(null);
             }
